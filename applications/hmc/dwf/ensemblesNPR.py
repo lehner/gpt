@@ -4,7 +4,7 @@ import numpy as np
 import os, sys, shutil, socket, time, glob
 
 g.default.set_verbose("defect_correcting_convergence")
-g.default.set_verbose("cg_log_convergence")
+#g.default.set_verbose("cg_log_convergence")
 
 category = g.default.get("--category", None)
 select = g.default.get("--select", None)
@@ -53,7 +53,7 @@ ensembles_S = {
                    "M5" : 1.8, "nsteps" : 8, "nsubsteps" : 6, "tau" : 8, "nwf_max" : 800, "Q" : None, "fermionic_from" : 28 },
     "32C3fh-0" : { "L" : [32]*3 + [48], "beta" :  2.31, "ml" : 0.02132, "ms" : 0.02132, "mc" : None, "Ls" : 12, "b" : 1.5, "c" : 0.5,
                    "M5" : 1.8, "nsteps" : 8, "nsubsteps" : 6, "tau" : 8, "nwf_max" : 800, "Q" : None, "fermionic_from" : 28 },
-    # 32 cubed 3 flavor Fine ensembles #  
+    # 32 cubed 3 flavor Fine ensembles #
     "32F3fl-0" : { "L" : [32]*3 + [48], "beta" :  2.44, "ml" : 0.0088, "ms" : 0.016715, "mc" : None, "Ls" : 12, "b" : 1.25, "c" : 0.25,
                    "M5" : 1.8, "nsteps" : 8, "nsubsteps" : 6, "tau" : 8, "nwf_max" : 1200, "Q" : None, "fermionic_from" : 28 },
     "32F3fh-0" : { "L" : [32]*3 + [48], "beta" :  2.44, "ml" : 0.016715, "ms" : 0.016715, "mc" : None, "Ls" : 12, "b" : 1.25, "c" : 0.25,
@@ -1313,6 +1313,8 @@ jobs = []
 tags = []
 
 for conf in conf_range:
+    if conf < 19: # for priority selection, only look at later trajectories
+        continue
     for tag in ensembles:
         fn = f"{root_output}/{tag}/ckpoint_lat.{conf}"
         if not os.path.exists(fn):
