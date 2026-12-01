@@ -979,3 +979,26 @@ def blocked_action(Un):
 Un = [rad.node(u) for u in U]
 assert sl.restrict()(Un[0]) is sl.restrict() * Un[0]
 blocked_action(Un).functional(*Un).assert_gradient_error(rng, U, U, 1e-4, 1e-8)
+
+# adj of a lazy trace: the value of tr(adj(M)) (M group-typed, so adj(M) stays
+# a lazy expression) is reached by the vjp of * through g.adj, which must keep
+# the trace (formerly a silently wrong flow, or a scalar/matrix type mismatch
+# in the accumulation)
+grid = g.grid([4, 4, 4, 4], g.double)
+rng = g.random("adj_trace")
+U = g.qcd.gauge.random(grid, rng)[0]
+yv = rng.cnormal(g.mcolor(grid))
+wv = rng.cnormal(g.mcolor(grid))
+
+
+def adj_trace_gradient(t):
+    y = rad.node(yv)
+    g.sum(g.trace(t * y * wv)).backward()
+    return g.copy(y.gradient)
+
+
+ref = adj_trace_gradient(rad.node(g(g.trace(g.adj(U))), with_gradient=False))
+for Un in [rad.node(U), rad.node(U, with_gradient=False)]:
+    eps2 = g.norm2(adj_trace_gradient(g.trace(g.adj(Un))) - ref) / g.norm2(ref)
+    g.message(f"adj of a lazy trace in a product: gradient vs evaluated trace {eps2}")
+    assert eps2 < 1e-28

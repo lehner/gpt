@@ -30,7 +30,8 @@ def conj(l):
                     [(x[0] ^ (gpt.factor_unary.BIT_CONJ), x[1]) for x in a[1]],
                 )
                 for a in l.val
-            ]
+            ],
+            l.unary,
         )
     elif isinstance(l, gpt.tensor):
         return l.conj()
@@ -47,7 +48,8 @@ def transpose(l):
                     [(x[0] ^ (gpt.factor_unary.BIT_TRANS), x[1]) for x in reversed(a[1])],
                 )
                 for a in l.val
-            ]
+            ],
+            l.unary,
         )
     elif isinstance(l, gpt.tensor) and l.transposable():
         return l.transpose()
@@ -70,7 +72,8 @@ def adj(l):
                     ],
                 )
                 for a in l.val
-            ]
+            ],
+            l.unary,
         )
     elif isinstance(l, gpt.matrix_operator):
         return l.adj()

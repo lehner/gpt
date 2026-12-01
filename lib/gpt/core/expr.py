@@ -151,8 +151,10 @@ class expr:
         self.unary = unary
 
     def is_adj(self):
+        # a single adjoint factor (no trace or other expression unary)
         b = (
-            len(self.val) == 1
+            self.unary == expr_unary.NONE
+            and len(self.val) == 1
             and len(self.val[0][1]) == 1
             and self.val[0][1][0][0] == factor_unary.ADJ
         )
