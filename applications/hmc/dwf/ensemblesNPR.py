@@ -1433,7 +1433,7 @@ for tag in tags:
         job_verify2 = [job_reproduction_verify(job_Q)]
         jobs = jobs + job_Q + job_verify2
 
-if category == "XL":
+if category == "XL" and False:
     # force re-measure with new valence parameters
     tag = "96SF4f-2"
     for i in range(54, 100):
