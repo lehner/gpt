@@ -16,7 +16,8 @@
 #    with this program; if not, write to the Free Software Foundation, Inc.,
 #    51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 #
-import cgpt, gpt, numpy, os, sys, getpass, socket, datetime
+import cgpt
+import io, gpt, numpy, os, sys, getpass, socket, datetime
 from gpt.core.io.util import distribute_cartesian_file
 
 
@@ -30,11 +31,22 @@ class nersc_io:
         gpt.barrier()
 
     def read_header(self):
-        # make sure this is a file
-        if not os.path.isfile(self.path):
+        # make sure this is a file (also inside a zip archive, gpt.FILE route)
+        if os.path.isdir(self.path) or not gpt.FILE_exists(self.path):
             return False
 
-        with open(self.path, "rb") as f:
+        # the header is parsed from the first block of the file (gpt.FILE readers have no readline)
+        F = gpt.FILE(self.path, "rb")
+        if hasattr(F, "size"):
+            size = F.size
+        else:
+            F.seek(0, 2)
+            size = F.tell()
+            F.seek(0, 0)
+        head = F.read(min(size, 1 << 16))
+        F.close()
+
+        with io.BytesIO(head) as f:
             try:
                 line = self.getline(f)
             except UnicodeDecodeError:
@@ -60,8 +72,7 @@ class nersc_io:
                 gpt.message(f"   {line}")
 
             self.bytes_header = f.tell()
-            f.seek(0, 2)
-            self.bytes_data = f.tell() - self.bytes_header
+            self.bytes_data = size - self.bytes_header
 
         self.fdimensions = [int(self.metadata[f"DIMENSION_{i + 1}"]) for i in range(4)]
         self.floating_point = self.metadata["FLOATING_POINT"]
