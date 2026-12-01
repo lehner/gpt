@@ -28,7 +28,7 @@ ensembles_X2 = {
     #"explore-0L" : { "L" : [72]*4, "beta" :  2.9, "ml" : 0.0038 , "ms" : 0.0038, "mc" : 0.073, "Ls" : 16, "b" : 1.05, "c" : 0.05,
     #                 "M5" : 1.8, "nsteps" : 32, "nsubsteps" : 6, "tau" : 32, "nwf_max" : 6400, "Q" : None, "fermionic_from" : 30 }, #(0,0.5,8)
     "explore-0L-s" : { "L" : [72]*4, "beta" :  2.9, "ml" : 0.00526, "ms" : 0.00526, "mc" : 0.073, "Ls" : 16, "b" : 1.05, "c" : 0.05,
-                     "M5" : 1.8, "nsteps" : 32, "nsubsteps" : 6, "tau" : 32, "nwf_max" : 6400, "Q" : None, "fermionic_from" : 30 }, #(0,0.5,8)
+                     "M5" : 1.8, "nsteps" : 32, "nsubsteps" : 6, "tau" : 32, "nwf_max" : 10000, "Q" : None, "fermionic_from" : 30 }, #(0,0.5,8)
     # mres tuning (target 5.2e-5 * (4.5/10)**2 = 1e-5)
     # Ls 12
     # 1,0 -> 6.8e-05
@@ -130,6 +130,8 @@ ensembles_S = {
 #}
 
 ensembles_L = {
+    "64F3fh-0" : { "L" : [64]*3 + [144], "beta" :  2.44, "ml" : 0.016715, "ms" : 0.016715, "mc" : None, "Ls" : 12, "b" : 1.25, "c" : 0.25,
+                   "M5" : 1.8, "nsteps" : 8, "nsubsteps" : 6, "tau" : 8, "nwf_max" : 1200, "Q" : None, "fermionic_from" : 25 },
     # 64^3x96 3 flavor VF ensembles #
     "64VF3fh-1" : { "L" : [64]*3 + [96], "beta" :  2.56, "ml" : 0.0125, "ms" : 0.0125, "mc" : None, "Ls" : 12, "b" : 1.175, "c" : 0.175,
                     "M5" : 1.8, "nsteps" : 8, "nsubsteps" : 6, "tau" : 8, "nwf_max" : 2400, "Q" : None, "fermionic_from" : 48 },
@@ -148,7 +150,7 @@ ensembles_XL = {
     "96SF3f-2" : { "L" : [96]*4, "beta" :  2.805, "ml" : 0.0093 , "ms" : 0.0093, "mc" : None, "Ls" : 12, "b" : 1.12, "c" : 0.12,
                    "M5" : 1.8, "nsteps" : 16, "nsubsteps" : 6, "tau" : 16, "nwf_max" : 4800, "Q" : None, "fermionic_from" : 67 },
     "96SF4f-2" : { "L" : [96]*4, "beta" :  2.732, "ml" : 0.0093 , "ms" : 0.0093, "mc" : 0.0980, "Ls" : 12, "b" : 1.12, "c" : 0.12,
-                   "M5" : 1.8, "nsteps" : 16, "nsubsteps" : 6, "tau" : 16, "nwf_max" : 4800, "Q" : None, "fermionic_from" : 67 },
+                   "M5" : 1.8, "nsteps" : 16, "nsubsteps" : 6, "tau" : 16, "nwf_max" : 4800, "Q" : None, "fermionic_from" : 55 },
     # TODO: go to 16 steps, tau 16
 }
 
@@ -1431,9 +1433,14 @@ for tag in tags:
         job_verify2 = [job_reproduction_verify(job_Q)]
         jobs = jobs + job_Q + job_verify2
 
-if False:
+if category == "XL":
     # force re-measure with new valence parameters
-    jobs = [job_measure_glue("explore-0L", 30, 31, 0, [])] + jobs
+    tag = "96SF4f-2"
+    for i in range(54, 100):
+        if os.path.exists(f"{root_output}/{tag}/ckpoint_lat.{i+1}"):
+            job_glue = [job_measure_glue(f"{tag}", i, i+1, r, []) for r in run_replicas]
+            job_verify2 = [job_reproduction_verify(job_glue)]
+            jobs = job_glue + job_verify2 + jobs
 
 
 ################################################################################
